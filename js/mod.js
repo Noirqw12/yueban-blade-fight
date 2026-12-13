@@ -271,7 +271,7 @@
     const wrap=document.createElement('div');
     wrap.innerHTML=`
     <div id="mod-panel" style="position:fixed;top:74px;right:14px;width:min(268px,74vw);max-height:78vh;overflow-y:auto;z-index:9999;background:rgba(15,19,27,.94);border:2px solid #ff8c2b;border-radius:16px;padding:14px;backdrop-filter:blur(6px);font-family:sans-serif;display:none;">
-      <h3 style="font-size:16px;color:#ffb347;margin:0 0 2px;">🛠 修改器 <span style="font-size:11px;color:#8fa3b8">仅人机本地</span></h3>
+      <h3 style="font-size:16px;color:#ffb347;margin:0 0 2px;display:flex;justify-content:space-between;align-items:center;">🛠 修改器 <span style="font-size:11px;color:#8fa3b8">仅人机本地</span><span id="mod-close" style="cursor:pointer;color:#ff8c2b;font-size:18px;line-height:1;padding:0 4px;">✖</span></h3>
       <div id="mod-lock" style="font-size:11px;color:#8fa3b8;margin-bottom:10px;">联机模式修改器已锁定。</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:14px;color:#e8eef5;"><label>无敌免伤</label><input type="checkbox" id="m-god"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:14px;color:#e8eef5;"><label>伤害倍率</label>
@@ -291,7 +291,7 @@
         <button id="b-reset" style="flex:1 1 45%;padding:9px 6px;font-size:13px;border-radius:10px;border:1px solid #3a4a5e;background:#243144;color:#fff;cursor:pointer;">↺ 重置</button>
       </div>
     </div>
-    <button id="mod-toggle" style="position:fixed;top:14px;right:14px;z-index:9998;padding:9px 16px;font-size:14px;font-weight:700;background:#243144;color:#ffb347;border:2px solid #ff8c2b;border-radius:12px;cursor:pointer;">⚙ 修改器</button>`;
+    <button id="mod-toggle" style="position:fixed;top:14px;right:14px;z-index:10000;padding:9px 16px;font-size:14px;font-weight:700;background:#243144;color:#ffb347;border:2px solid #ff8c2b;border-radius:12px;cursor:pointer;">⚙ 修改器</button>`;
     document.body.appendChild(wrap);
     const $=id=>document.getElementById(id);
     $('m-god').onchange=e=>mod.god=e.target.checked;
@@ -312,6 +312,7 @@
       $('m-nocd').checked=false;$('m-ultrage').checked=false;$('m-infjump').checked=false;
       $('m-autorage').checked=false;$('m-freeze').checked=false;$('m-oneshot').checked=false;};
     $('mod-toggle').onclick=()=>{const p=$('mod-panel');p.style.display=p.style.display==='none'?'block':'none';};
+    $('mod-close').onclick=()=>{$('mod-panel').style.display='none';};
   }
   function setPanelMode(mode){
     const p=document.getElementById('mod-panel'),lock=document.getElementById('mod-lock');
