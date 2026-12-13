@@ -26,7 +26,7 @@ window.SoundFX = (function () {
       sfxMasterGain.connect(ctx.destination);
 
       // Cache-busted v3 URL ensures browsers immediately load the new BGM!
-      bgmEl = new Audio('/assets/bgm.mp3?v=3');
+      bgmEl = new Audio('assets/bgm.mp3?v=4');
       bgmEl.loop = true;
       bgmEl.crossOrigin = 'anonymous';
       bgmEl.preload = 'auto';
