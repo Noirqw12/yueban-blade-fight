@@ -232,7 +232,8 @@
     this.real.onclose=()=>{s.readyState=3;s.onclose&&s.onclose();};
     this.real.onerror=e=>{s.onerror&&s.onerror(e);};
   };
-  ShimWS.prototype.deliver=function(obj){ this.onmessage&&this.onmessage({data:JSON.stringify(obj)}); };
+  let inbound=null;
+  ShimWS.prototype.deliver=function(obj){ const ev={data:JSON.stringify(obj)}; if(this.onmessage) this.onmessage(ev); else if(inbound) inbound(ev); };
   ShimWS.prototype.send=function(raw){
     let m; try{m=JSON.parse(raw);}catch{ if(this.real&&this.real.readyState===1)this.real.send(raw); return; }
     if (this.mode==='bot'){ botOnSend(raw); return; }
@@ -246,8 +247,10 @@
   };
   ShimWS.prototype.close=function(){ this.real&&this.real.close(); };
 
-  window.WebSocket=function(url,protocols){ const s=new ShimWS(); return s; };
-  window.WebSocket.prototype=OrigWS.prototype;
+  try {
+    window.WebSocket=function(url,protocols){ const s=new ShimWS(); return s; };
+    window.WebSocket.prototype=OrigWS.prototype;
+  } catch(e) { /* 内核禁止替换 WebSocket 时，由 game.js 钩子接管人机 */ }
 
   /* ===== 修改器面板 ===== */
   function injectPanel(){
@@ -313,5 +316,14 @@
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',injectPanel); else injectPanel();
-  window.__mod={mod,sim};
+  window.__mod={mod,sim,
+    bindInbound:h=>{inbound=h;},
+    isBot:()=>sim.mode==='bot',
+    route:obj=>botOnSend(typeof obj==='string'?obj:JSON.stringify(obj)),
+    startBot:(name,hero)=>{
+      if(!sim.shim){sim.shim=new ShimWS();}
+      sim.shim.mode='bot';
+      enterBotRoom(name,hero);
+    }
+  };
 })();

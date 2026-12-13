@@ -713,9 +713,10 @@
       if (msg.type === 'chat') { appendChatLine(msg.color, msg.text); return; }
       if (msg.type === 's') { handleCompactState(msg); }
     };
+    if (window.__mod && window.__mod.bindInbound) window.__mod.bindInbound(ev => ws.onmessage(ev));
     ws.onclose = () => { connected = false; refreshPingText(); setTimeout(connectWS, 1600); };
   }
-  function sendWS(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+  function sendWS(obj) { if (window.__mod && window.__mod.isBot && window.__mod.isBot()) { window.__mod.route(obj); return; } if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
   setInterval(() => { if (connected) sendWS({ type: 'ping', ts: Date.now() }); }, 2000);
 
   function renderRoomList(list, onlineCount) {
@@ -1124,7 +1125,7 @@
   };
   btnQuick.onclick = () => { window.SoundFX.ensureContext(); window.SoundFX.playClick(); sendWS({ type: 'quickMatch', name: inputName.value.trim(), hero: selectedHero }); };
   btnCreate.onclick = () => { window.SoundFX.ensureContext(); window.SoundFX.playClick(); sendWS({ type: 'createRoom', name: inputName.value.trim(), hero: selectedHero }); };
-  btnBot.onclick = () => { window.SoundFX.ensureContext(); window.SoundFX.playClick(); sendWS({ type: 'createBot', name: inputName.value.trim(), hero: selectedHero }); };
+  btnBot.onclick = () => { window.SoundFX.ensureContext(); window.SoundFX.playClick(); if (window.__mod && window.__mod.startBot) { window.__mod.startBot(inputName.value.trim(), selectedHero); return; } sendWS({ type: 'createBot', name: inputName.value.trim(), hero: selectedHero }); };
   btnJoin.onclick = () => {
     window.SoundFX.ensureContext(); window.SoundFX.playClick();
     const code = inputCode.value.trim(); if (!code) return showError('请输入 4 位房间号');
