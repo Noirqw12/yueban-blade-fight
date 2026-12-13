@@ -132,19 +132,21 @@
         f.vx=mv*spd; f.f=mv!==0?mv:f.f;
         if (sim.keys.jump && (f.y>=GROUND_Y-1||mod.infJump)) { f.vy=JUMP_VY; sim.keys.jump=false; }
       } else if (!mod.freeze) {
-        f._ai-=dt; const d=foe.x-f.x;
-        if (f._ai<=0) { f._ai=.2+Math.random()*.3;
-          if (Math.abs(d)>200) f._plan='approach';
-          else if (Math.random()<.55) f._plan=Math.random()<.7?'light':'heavy';
-          else if (Math.random()<.25) f._plan='parry'; else f._plan='retreat'; }
-        if (f._plan==='approach') { f.vx=Math.sign(d)*MOVE_SPEED*.8; f.f=Math.sign(d)||1; }
-        else if (f._plan==='retreat') f.vx=-Math.sign(d)*260;
-        else { f.vx=0;
-          if(f._plan==='light')startAttack(f,'light'); else if(f._plan==='heavy')startAttack(f,'heavy'); else if(f._plan==='parry')startAttack(f,'parry');
-          f._plan='approach'; }
+        const d=foe.x-f.x; const dist=Math.abs(d);
+        f.f=Math.sign(d)||f.f;
+        if (f._plan==='approach') {
+          if (dist>100) { f.vx=Math.sign(d)*MOVE_SPEED*.85; }
+          else { f.vx=0; f._ai-=dt;
+            if (f._ai<=0) { f._ai=.3+Math.random()*.35; const r=Math.random();
+              f._plan = r<.62?'light' : r<.84?'heavy' : r<.95?'parry' : 'retreat'; } }
+        }
+        if (f._plan==='light'){startAttack(f,'light'); f._plan='approach';}
+        else if (f._plan==='heavy'){startAttack(f,'heavy'); f._plan='approach';}
+        else if (f._plan==='parry'){startAttack(f,'parry'); f._plan='approach';}
+        else if (f._plan==='retreat'){f.vx=-Math.sign(d)*240; f._plan='approach';}
       } else f.vx=0;
       if (f.y<GROUND_Y) f.st='jump';
-      else if (Math.abs(f.vx)>10) f.st='move'; else f.st='idle';
+      else if (!['windup','active','iaidoWindup','iaidoDash','teaHeal','ultCharge','ultActive','parry','hitstun'].includes(f.st)) f.st = Math.abs(f.vx)>10 ? 'move' : 'idle';
     }
 
     f.vy+=GRAVITY*dt; f.y+=f.vy*dt; f.x+=f.vx*dt;
@@ -257,7 +259,7 @@
     if(document.getElementById('mod-panel'))return;
     const wrap=document.createElement('div');
     wrap.innerHTML=`
-    <div id="mod-panel" style="position:fixed;top:74px;right:14px;width:268px;z-index:9999;background:rgba(15,19,27,.94);border:2px solid #ff8c2b;border-radius:16px;padding:14px;backdrop-filter:blur(6px);font-family:sans-serif;display:none;">
+    <div id="mod-panel" style="position:fixed;top:74px;right:14px;width:min(268px,74vw);max-height:78vh;overflow-y:auto;z-index:9999;background:rgba(15,19,27,.94);border:2px solid #ff8c2b;border-radius:16px;padding:14px;backdrop-filter:blur(6px);font-family:sans-serif;display:none;">
       <h3 style="font-size:16px;color:#ffb347;margin:0 0 2px;">🛠 修改器 <span style="font-size:11px;color:#8fa3b8">仅人机本地</span></h3>
       <div id="mod-lock" style="font-size:11px;color:#8fa3b8;margin-bottom:10px;">联机模式修改器已锁定。</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:14px;color:#e8eef5;"><label>无敌免伤</label><input type="checkbox" id="m-god"></div>
