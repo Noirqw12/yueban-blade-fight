@@ -257,6 +257,17 @@
   /* ===== 修改器面板 ===== */
   function injectPanel(){
     if(document.getElementById('mod-panel'))return;
+    const css=document.createElement('style');
+    css.textContent=`
+#mod-panel{font-size:14px}
+@media (orientation: landscape){
+  #mod-panel{width:min(300px,46vw)!important;max-height:94vh!important;top:10px!important;right:10px!important;padding:10px 12px!important}
+  #mod-panel h3{font-size:14px!important;margin-bottom:2px!important}
+  #mod-panel>div{margin:5px 0!important}
+  #mod-panel button{padding:7px 6px!important;font-size:12px!important}
+  #mod-toggle{top:8px!important;right:10px!important;padding:7px 12px!important;font-size:13px!important}
+}`;
+    document.head.appendChild(css);
     const wrap=document.createElement('div');
     wrap.innerHTML=`
     <div id="mod-panel" style="position:fixed;top:74px;right:14px;width:min(268px,74vw);max-height:78vh;overflow-y:auto;z-index:9999;background:rgba(15,19,27,.94);border:2px solid #ff8c2b;border-radius:16px;padding:14px;backdrop-filter:blur(6px);font-family:sans-serif;display:none;">
