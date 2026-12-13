@@ -300,14 +300,6 @@
       $('m-autorage').checked=false;$('m-freeze').checked=false;$('m-oneshot').checked=false;};
     $('mod-toggle').onclick=()=>{const p=$('mod-panel');p.style.display=p.style.display==='none'?'block':'none';};
   }
-  // HTTPS 环境提示：明文 ws:// 联机被混合内容拦截
-  if (location.protocol === 'https:') {
-    const note = document.createElement('div');
-    note.style.cssText = 'position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:9997;background:rgba(180,40,50,.92);color:#fff;font-size:13px;padding:8px 16px;border-radius:10px;font-family:sans-serif;';
-    note.textContent = 'HTTPS 环境：联机 WebSocket 被浏览器拦截，仅人机修改模式可玩；联机请用本地 http 运行。';
-    document.addEventListener('DOMContentLoaded', () => document.body.appendChild(note));
-  }
-
   function setPanelMode(mode){
     const p=document.getElementById('mod-panel'),lock=document.getElementById('mod-lock');
     if(!p)return;
