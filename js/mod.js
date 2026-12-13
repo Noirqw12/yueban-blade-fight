@@ -189,7 +189,9 @@
         red:{name:'AI',hero:sim.botHero,ready:true,isBot:true,wins:sim.winRed}}});
     } else if (sim.phase==='ko') {
       resetRound(); sim.phase='countdown'; sim.phaseT=3;
-      sim.shim.deliver({type:'roomState',phase:'countdown'});
+      sim.shim.deliver({type:'roomState',phase:'countdown',slots:{
+        blue:{name:sim.myName,hero:sim.myHero,ready:true,isBot:false,wins:sim.winBlue},
+        red:{name:'AI',hero:sim.botHero,ready:true,isBot:true,wins:sim.winRed}}});
     }
   }
   function exitBotRoom() {
@@ -219,18 +221,27 @@
   /* ===== Shim WebSocket：online 转发上游 / bot 本地合成 ===== */
   function ShimWS() {
     this.onopen=null; this.onmessage=null; this.onclose=null; this.onerror=null;
-    this.readyState=0; this.mode='online'; this.real=new OrigWS(UPSTREAM);
+    this.readyState=1; this.mode='online'; this.real=null;
+  }
+  ShimWS.prototype.connectReal=function(){
+    if (this.real) return;
     const s=this;
+    this.real=new OrigWS(UPSTREAM);
     this.real.onopen=()=>{s.readyState=1;s.onopen&&s.onopen();};
     this.real.onmessage=ev=>{ if(s.mode==='online') s.onmessage&&s.onmessage(ev); };
     this.real.onclose=()=>{s.readyState=3;s.onclose&&s.onclose();};
     this.real.onerror=e=>{s.onerror&&s.onerror(e);};
-  }
+  };
   ShimWS.prototype.deliver=function(obj){ this.onmessage&&this.onmessage({data:JSON.stringify(obj)}); };
   ShimWS.prototype.send=function(raw){
-    let m; try{m=JSON.parse(raw);}catch{ if(this.real.readyState===1)this.real.send(raw); return; }
+    let m; try{m=JSON.parse(raw);}catch{ if(this.real&&this.real.readyState===1)this.real.send(raw); return; }
     if (this.mode==='bot'){ botOnSend(raw); return; }
-    if (m.type==='createBot'){ this.mode='bot'; sim.shim=this; enterBotRoom(m.name,m.hero); return; }
+    if (m.type==='createBot'){
+      this.mode='bot'; this.readyState=1; sim.shim=this;
+      if (this.onopen) this.onopen();
+      enterBotRoom(m.name,m.hero); return;
+    }
+    this.connectReal();
     if (this.real.readyState===1) this.real.send(raw);
   };
   ShimWS.prototype.close=function(){ this.real&&this.real.close(); };
@@ -278,7 +289,7 @@
     $('m-oneshot').onchange=e=>mod.oneShot=e.target.checked;
     $('b-heal').onclick=()=>{if(sim.blue)sim.blue.hp=sim.blue.mh;};
     $('b-rage').onclick=()=>{if(sim.blue)sim.blue.rg=100;};
-    $('b-ko').onclick=()=>{if(sim.blue&&sim.red&&sim.red.hp>0)hit(sim.blue,sim.red,'ult');};
+    $('b-ko').onclick=()=>{if(sim.blue&&sim.red&&sim.red.hp>0){sim.red.hp=0;ko(sim.blue,sim.red);}};
     $('b-reset').onclick=()=>{
       Object.assign(mod,{god:false,dmg:1,spd:1,noCd:false,ultRage:false,infJump:false,autoRage:false,freeze:false,oneShot:false});
       $('m-god').checked=false;$('m-dmg').value='1';$('m-spd').value=1;$('m-spdv').textContent='1.0';
